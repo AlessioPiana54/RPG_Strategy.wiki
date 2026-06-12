@@ -74,3 +74,255 @@
 | Classe | Tipo | Responsabilità |
 |---|---|---|
 | `Main` | classe | Punto di ingresso JavaFX: costruisce il grafo delle dipendenze e gestisce la navigazione tra le schermate |
+
+
+# Diagramma delle Classi (UML)
+ 
+```mermaid
+classDiagram
+    %% ── INTERFACCE E ASTRAZIONI ──────────────────────────────────────────────
+ 
+    class Combatant {
+        <<interface>>
+        +getName() String
+        +getHp() int
+        +getMaxHp() int
+        +isAlive() boolean
+        +getTeam() Team
+    }
+ 
+    class Ability {
+        <<sealed interface>>
+        +getName() String
+        +getDescription() String
+        +apply(Unit, Unit)
+        +isValidTarget(Unit, Unit) boolean
+    }
+ 
+    class GameController {
+        <<interface>>
+        +startGame()
+        +selectUnit(Position)
+        +moveSelectedUnit(Position)
+        +useAbility(Ability, Position)
+        +endTurn()
+        +getGameState() GameState
+    }
+ 
+    class GameCommand {
+        <<interface>>
+        +execute()
+        +undo()
+    }
+ 
+    class AIStrategy {
+        <<interface>>
+        +playTurn(GameState, GameController)
+    }
+ 
+    class GameEventListener {
+        <<interface>>
+    }
+ 
+    class UnitEventListener {
+        <<interface>>
+        +onUnitMoved(Unit, Position, Position)
+        +onUnitAttacked(Unit, Unit, int)
+        +onUnitDefeated(Unit)
+    }
+ 
+    class TurnEventListener {
+        <<interface>>
+        +onTurnChanged(Team, int)
+    }
+ 
+    class Repository {
+        <<interface>>
+        +save(T, String)
+        +load(String) T
+        +listSaves() List
+        +delete(String)
+    }
+ 
+    class MapRepository {
+        <<interface>>
+        +loadMap(String) GameState
+        +listAvailableMaps() List
+    }
+ 
+    %% ── MODEL ────────────────────────────────────────────────────────────────
+ 
+    class Unit {
+        -String name
+        -UnitClass classeUnita
+        -Team team
+        -int hp
+        -int maxHp
+        -Position posizione
+        -ActionState actionState
+        -List~Ability~ abilita
+        +onMoved()
+        +onActed()
+        +resetForNewTurn()
+        +takeDamage(int)
+        +heal(int)
+        +useAbility(Ability, Unit)
+    }
+ 
+    class GameState {
+        -GridMap mappa
+        -List~Unit~ unita
+        -int turnoCorrente
+        -GamePhase fase
+        +nextTurn()
+        +checkVictory()
+        +isOver() boolean
+        +getUnitaVive(Team) List
+    }
+ 
+    class GridMap {
+        -int righe
+        -int colonne
+        -Tile[][] griglia
+        +getUnit(Position) Optional
+        +placeUnit(Unit, Position)
+        +removeUnit(Position)
+        +isWalkable(Position) boolean
+        +getAdjacentPositions(Position) List
+    }
+ 
+    class MeleeAttack {
+        -String name
+        -int danno
+        -int contraccolpo
+    }
+ 
+    class RangedAttack {
+        -String name
+        -int danno
+        -int gittata
+    }
+ 
+    class HealAbility {
+        -String name
+        -int quantitaCura
+    }
+ 
+    class ScenarioFactory {
+        <<final>>
+        +build(XmlMap)$ GameState
+    }
+ 
+    %% ── CONTROLLER ───────────────────────────────────────────────────────────
+ 
+    class DefaultGameController {
+        -GameState gameState
+        -BattleEngine battleEngine
+        -AIStrategy aiStrategy
+        -TurnManager turnManager
+        -MoveValidator moveValidator
+        -Deque~GameCommand~ commandHistory
+        -Unit selectedUnit
+        +undoLastCommand() boolean
+        +isEndTurnAvailable() boolean
+    }
+ 
+    class BattleEngine {
+        -List~UnitEventListener~ unitListeners
+        -List~TurnEventListener~ turnListeners
+        +executeMove(Unit, Position, GridMap)
+        +executeAbility(Unit, Ability, Unit, GridMap)
+        +addListener(GameEventListener)
+        +fireTurnChanged(Team, int)
+    }
+ 
+    class MoveValidator {
+        +canMove(Unit, Position, GridMap) boolean
+        +canAct(Unit) boolean
+    }
+ 
+    class TurnManager {
+        +getCurrentTeam() Team
+        +getCurrentUnit() Unit
+        +nextUnit() Unit
+        +resetTurn()
+    }
+ 
+    class MoveCommand {
+        <<final>>
+        -Unit unit
+        -Position target
+        -Position previousPosition
+    }
+ 
+    class AbilityCommand {
+        <<final>>
+        -Unit attacker
+        -Ability ability
+        -Unit target
+    }
+ 
+    class SimpleAIStrategy {
+        -findBestMovePosition(Unit, Position, GridMap) Position
+        -findOffensiveAbility(Unit, Unit, GridMap) Optional
+    }
+ 
+    %% ── PERSISTENCE ──────────────────────────────────────────────────────────
+ 
+    class XmlGameRepository {
+        -Path savesDir
+        +save(GameState, String)
+        +load(String) GameState
+        +listSaveEntries() List
+        +getContext()$ JAXBContext
+    }
+ 
+    class XmlMapRepository {
+        +loadMap(String) GameState
+        +listAvailableMaps() List
+    }
+ 
+    class SaveManager {
+        -XmlGameRepository repository
+        -GameController controller
+        +save(String)
+        +load(String) GameState
+        +listSaveEntries() List
+    }
+ 
+    %% ── RELAZIONI ────────────────────────────────────────────────────────────
+ 
+    Combatant <|.. Unit
+    GameController <|.. DefaultGameController
+    GameCommand <|.. MoveCommand
+    GameCommand <|.. AbilityCommand
+    AIStrategy <|.. SimpleAIStrategy
+    GameEventListener --|> UnitEventListener
+    GameEventListener --|> TurnEventListener
+    Repository <|.. XmlGameRepository
+    MapRepository <|.. XmlMapRepository
+    Ability <|.. MeleeAttack
+    Ability <|.. RangedAttack
+    Ability <|.. HealAbility
+ 
+    DefaultGameController --> BattleEngine
+    DefaultGameController --> MoveValidator
+    DefaultGameController --> TurnManager
+    DefaultGameController --> AIStrategy
+    DefaultGameController --> GameState
+ 
+    BattleEngine --> UnitEventListener
+    BattleEngine --> TurnEventListener
+ 
+    GameState --> GridMap
+    GameState --> Unit
+    Unit --> Ability
+    Unit --> ActionState
+    Unit --> UnitClass
+    Unit --> Team
+    GridMap --> Tile
+ 
+    SaveManager --> XmlGameRepository
+    SaveManager --> GameController
+    XmlMapRepository --> ScenarioFactory
+```
