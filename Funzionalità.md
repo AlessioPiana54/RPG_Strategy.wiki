@@ -1,4 +1,4 @@
-# Funzionalità implementate
+``# Funzionalità implementate
  
 ## Gioco base
 - Partita su griglia NxM con terreni di tipo diverso: PLAIN, FOREST (percorribile), MOUNTAIN (ostacolo)
@@ -14,6 +14,41 @@ Ogni unità segue il ciclo: `READY → MOVED → EXHAUSTED`
 - **READY** — può muoversi e usare un'abilità
 - **MOVED** — si è mossa, può ancora usare un'abilità ma non muoversi di nuovo
 - **EXHAUSTED** — ha terminato le azioni per questo turno
+
+# Diagramma degli Stati — ActionState
+ 
+```mermaid
+stateDiagram-v2
+    [*] --> READY : inizio turno / resetForNewTurn()
+ 
+    READY --> MOVED : onMoved()\n[solo da READY]
+    READY --> EXHAUSTED : onActed()\n[salta il movimento]
+ 
+    MOVED --> EXHAUSTED : onActed()\n[usa abilità]
+ 
+    EXHAUSTED --> READY : resetForNewTurn()\n[inizio turno successivo]
+ 
+    READY --> READY : ❌ onMoved() da MOVED\nlancia IllegalStateException
+ 
+    note right of READY
+        L'unità può muoversi
+        e usare un'abilità
+    end note
+ 
+    note right of MOVED
+        L'unità può ancora
+        usare un'abilità
+        ma non muoversi
+    end note
+ 
+    note right of EXHAUSTED
+        L'unità ha terminato
+        il turno. Nessuna
+        azione disponibile
+    end note
+```
+
+
 ## Combattimento
 - Tre abilità disponibili: attacco corpo a corpo, attacco a distanza, cura
 - Il danno è calcolato in base alle statistiche della classe dell'unità
