@@ -14,6 +14,9 @@ e validato manualmente prima di essere incluso nella suite.
 ### Scrittura dei Javadoc
 Bozza automatica dei commenti su classi e metodi pubblici. Il testo è stato
 revisionato e adattato per rispecchiare fedelmente il comportamento reale del codice.
+
+### Miglioramenti grafici
+Progettazione e implementazione di funzionalità visive avanzate: simboli Unicode per terreni e classi unità, barre HP sulla griglia, numeri di danno fluttuanti con animazione, effetto pulsante sulla selezione, forme geometriche classe-specifiche (cerchio/stella/triangolo) con ombra, e centralizzazione di tutti gli stili in un foglio CSS esterno. Ogni scelta è stata rivista e adattata al contesto del progetto.
  
 ### Ricerca e analisi di bug
 L'AI è stata consultata per individuare la causa di comportamenti inattesi
