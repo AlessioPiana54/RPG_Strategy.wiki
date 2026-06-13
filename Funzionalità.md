@@ -1,4 +1,4 @@
-``# Funzionalità implementate
+# Funzionalità implementate
  
 ## Gioco base
 - Partita su griglia NxM con terreni di tipo diverso: PLAIN, FOREST (percorribile), MOUNTAIN (ostacolo)
