@@ -1,14 +1,14 @@
-# Tactical RPG — Documentazione del progetto
- 
-Tactical RPG è un gioco di ruolo strategico a turni sviluppato in Java 25 con JavaFX.
-Due squadre si affrontano su una griglia tattica: il giocatore controlla le unità PLAYER,
-l'avversario è gestito da un'intelligenza artificiale.
- 
-## Indice della Wiki
- 
-- [[Funzionalità]]
-- [[Responsabilità]]
-- [[Classi e Interfacce]]
-- [[Persistenza]]
-- [[Estendibilità]]
-- [[Uso AI]]
+# Tactical RPG — Project Documentation
+
+Tactical RPG is a turn-based strategy role-playing game developed in Java 25 with JavaFX.
+Two teams face each other on a tactical grid: the player controls the PLAYER units,
+while the opponent is driven by an artificial intelligence.
+
+## Wiki Index
+
+- [[Features]]
+- [[Responsibilities]]
+- [[Classes and Interfaces]]
+- [[Persistence]]
+- [[Extensibility]]
+- [[AI Usage]]
